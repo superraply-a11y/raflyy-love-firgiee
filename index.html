@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buat Firgie ✨</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap');
+
+        body {
+            /* Memanggil file foto kamu sebagai background */
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('IMG-20260131-WA0034.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        #card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 30px;
+            border-radius: 25px;
+            border: 1px solid rgba(255,255,255,0.3);
+            text-align: center;
+            width: 85%;
+            max-width: 380px;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .foto-profil {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #fff;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .hidden { display: none; }
+
+        button {
+            background: #ff758f;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 15px;
+        }
+
+        button:hover { background: #ff4d6d; transform: scale(1.05); }
+
+        /* Game Box */
+        .grid-game {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .box {
+            height: 75px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .box:active { background: rgba(255,255,255,0.4); }
+
+        input[type=range] { width: 100%; margin: 20px 0; accent-color: #ff4d6d; cursor: pointer; }
+
+        /* Animasi Bunga */
+        .bunga {
+            position: fixed;
+            top: -50px;
+            font-size: 25px;
+            z-index: 5;
+            animation: jatuh linear forwards;
+            pointer-events: none;
+        }
+
+        @keyframes jatuh {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        #no-btn { position: absolute; }
+        h2, p { text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body>
+
+<div id="card">
+    <div id="s1">
+        <img src="IMG-20260131-WA0034.jpg" class="foto-profil">
+        <h2>Halo Firgie! 👋</h2>
+        <p>Bosen ya? Main tebak-tebakan bentar yuk, aku punya sesuatu buat kamu.</p>
+        <button onclick="pindah(2)">Ayo Main!</button>
+    </div>
+
+    <div id="s2" class="hidden">
+        <h3>Cari Hati Aku! ❤️</h3>
+        <p>Pilih satu kotak, kira-kira hatiku nyelip di mana ya?</p>
+        <div class="grid-game">
+            <div class="box" onclick="cekGame(this)">?</div>
+            <div class="box" onclick="cekGame(this)">?</div>
+            <div class="box" onclick="cekGame(this)">?</div>
+            <div class="box" onclick="cekGame(this)">?</div>
+            <div class="box" onclick="cekGame(this)">?</div>
+            <div class="box" onclick="cekGame(this)">?</div>
+        </div>
+        <p id="hint" style="display:none; color: #ffccd5;">Zonk! Coba kotak lain wkwk</p>
+    </div>
+
+    <div id="s3" class="hidden">
+        <h3>Nah, ketemu kan!</h3>
+        <p>Hati aku emang udah buat kamu dari lama. Jadi... mau gak kalau kita barengan terus? 😋</p>
+        <div style="height: 100px; position: relative; margin-top: 20px;">
+            <button onclick="pindah(4)">Mau Banget! ❤️</button>
+            <button id="no-btn" onmouseover="kabur()">Gak!</button>
+        </div>
+    </div>
+
+    <div id="s4" class="hidden">
+        <h3>Seberapa sayang aku ke Firgie?</h3>
+        <p>Coba geser sampe mentok 1000%</p>
+        <input type="range" min="0" max="1000" value="0" id="slider" oninput="updateSlider(this.value)">
+        <h1 id="persenan" style="font-size: 40px;">0%</h1>
+        <div id="final" class="hidden">
+            <p>Tuh kan, sayangnya overload buat kamu! ❤️✨</p>
+            <p><i>"Stay sama aku terus ya?"</i></p>
+            <button onclick="hujanBunga(50)">Banjir Bunga!</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let percobaan = 0;
+    function pindah(n) {
+        document.querySelectorAll('#card > div').forEach(d => d.classList.add('hidden'));
+        document.getElementById('s' + n).classList.remove('hidden');
+    }
+
+    function cekGame(el) {
+        percobaan++;
+        if (percobaan < 3) {
+            el.innerHTML = '❌';
+            document.getElementById('hint').style.display = 'block';
+            el.style.pointerEvents = 'none';
+        } else {
+            el.innerHTML = '❤️';
+            el.style.background = '#ff4d6d';
+            setTimeout(() => pindah(3), 600);
+        }
+    }
+
+    function kabur() {
+        const btn = document.getElementById('no-btn');
+        const x = Math.random() * (window.innerWidth - 100);
+        const y = Math.random() * (window.innerHeight - 50);
+        btn.style.left = Math.random() * 150 + 'px';
+        btn.style.top = Math.random() * 80 + 'px';
+    }
+
+    function updateSlider(v) {
+        document.getElementById('persenan').innerText = v + '%';
+        if(v > 300) hujanBunga(1);
+        if(v == 1000) {
+            document.getElementById('final').classList.remove('hidden');
+            hujanBunga(60);
+        }
+    }
+
+    function hujanBunga(jml) {
+        const list = ['🌸', '🌹', '🌺', '💖', '✨', '🌷'];
+        for(let i=0; i<jml; i++) {
+            let b = document.createElement('div');
+            b.className = 'bunga';
+            b.innerText = list[Math.floor(Math.random() * list.length)];
+            b.style.left = Math.random() * 100 + 'vw';
+            b.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.body.appendChild(b);
+            setTimeout(() => b.remove(), 4000);
+        }
+    }
+</script>
+</body>
+</html>
